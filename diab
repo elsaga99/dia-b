@@ -1,0 +1,104 @@
+import { useState } from "react";
+
+const ITEMS = [
+  { id: 1, categoria: "Calentamiento", texto: "Bici estacionaria", detalle: "8 min — nivel 6–7" },
+  { id: 2, categoria: "Fuerza", texto: "Chest Press", detalle: "3×12 — nivel 4–5" },
+  { id: 3, categoria: "Fuerza", texto: "Pec Fly", detalle: "3×12 — 9–11 kg" },
+  { id: 4, categoria: "Fuerza", texto: "Lat Pulldown", detalle: "3×12 — nivel 3–4" },
+  { id: 5, categoria: "Fuerza", texto: "Mid Row", detalle: "3×12 — nivel 3–4" },
+  { id: 6, categoria: "Fuerza", texto: "Shoulder Press", detalle: "2×10–12 — nivel 1–2" },
+  { id: 7, categoria: "Fuerza", texto: "Bicep Curl mancuernas", detalle: "3×10–12 — 6–8 kg c/u" },
+  { id: 8, categoria: "Fuerza", texto: "Tricep Extension", detalle: "3×12 — 5–7 kg" },
+  { id: 9, categoria: "Fuerza", texto: "Abs en banco", detalle: "3×20+20+20 — rectas + obl. der. + obl. izq." },
+  { id: 10, categoria: "Cardio", texto: "Caminadora inclinada", detalle: "25 min — inclinación 8–10% / 5.5 km/h" },
+  { id: 11, categoria: "Recovery", texto: "Vapor o Sauna", detalle: "10–15 min máx" },
+];
+
+const CAT_COLOR = {
+  "Calentamiento": "#C8A882",
+  "Fuerza": "#A8B8C8",
+  "Cardio": "#B8C8A8",
+  "Recovery": "#C8A8B8",
+};
+
+export default function Checklist() {
+  const [checked, setChecked] = useState({});
+
+  const toggle = (id) => setChecked(prev => ({ ...prev, [id]: !prev[id] }));
+  const reset = () => setChecked({});
+  const total = ITEMS.length;
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+
+  const categorias = [...new Set(ITEMS.map(i => i.categoria))];
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0F0F0E", color: "#E8E2D9", fontFamily: "'DM Mono', 'Courier New', monospace", padding: "24px 20px" }}>
+      
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ fontSize: "9px", letterSpacing: "0.25em", color: "#4A4A42", textTransform: "uppercase", marginBottom: 4 }}>EGA — Gym</div>
+        <div style={{ fontSize: "22px", letterSpacing: "-0.02em" }}>Día B</div>
+        <div style={{ fontSize: "11px", color: "#6B6B60", marginBottom: 16 }}>Martes · Upper Body</div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: 1, height: 3, background: "#2A2A28", borderRadius: 2, overflow: "hidden" }}>
+            <div style={{ width: `${pct}%`, height: "100%", background: "#A8B8C8", transition: "width 0.3s ease" }} />
+          </div>
+          <div style={{ fontSize: "11px", color: "#A8B8C8", minWidth: 40 }}>{done}/{total}</div>
+        </div>
+      </div>
+
+      {categorias.map(cat => (
+        <div key={cat} style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: "8px", letterSpacing: "0.25em", textTransform: "uppercase", color: CAT_COLOR[cat], marginBottom: 8, paddingBottom: 6, borderBottom: `1px solid ${CAT_COLOR[cat]}30` }}>
+            {cat}
+          </div>
+          {ITEMS.filter(i => i.categoria === cat).map(item => (
+            <div
+              key={item.id}
+              onClick={() => toggle(item.id)}
+              style={{
+                display: "flex", alignItems: "center", gap: 14,
+                padding: "12px 0", borderBottom: "1px solid #1A1A18",
+                cursor: "pointer", transition: "opacity 0.2s",
+                opacity: checked[item.id] ? 0.4 : 1,
+              }}
+            >
+              <div style={{
+                width: 20, height: 20, border: `1px solid ${checked[item.id] ? CAT_COLOR[cat] : "#3A3A32"}`,
+                background: checked[item.id] ? CAT_COLOR[cat] : "transparent",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                flexShrink: 0, transition: "all 0.2s",
+              }}>
+                {checked[item.id] && <span style={{ fontSize: 11, color: "#0F0F0E", fontWeight: "bold" }}>✓</span>}
+              </div>
+
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, color: checked[item.id] ? "#4A4A42" : "#C8C0B0", textDecoration: checked[item.id] ? "line-through" : "none" }}>
+                  {item.texto}
+                </div>
+                <div style={{ fontSize: 10, color: "#4A4A42", marginTop: 2 }}>{item.detalle}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+
+      {done === total && (
+        <div style={{ textAlign: "center", padding: "20px 0", color: "#A8B8C8", fontSize: 13, letterSpacing: "0.1em" }}>
+          ✓ Sesión completa 💪
+        </div>
+      )}
+
+      {done > 0 && (
+        <button onClick={reset} style={{
+          marginTop: 8, width: "100%", padding: "12px", background: "transparent",
+          border: "1px solid #2A2A28", color: "#4A4A42", fontSize: "10px",
+          letterSpacing: "0.15em", textTransform: "uppercase", cursor: "pointer",
+        }}>
+          Reiniciar
+        </button>
+      )}
+    </div>
+  );
+}
